@@ -2349,9 +2349,13 @@ PyMODINIT_FUNC PyInit_api(void) {
 	}
 	Py_DECREF(pyEdsErrorDescr);
 
+    // The GIL exists from interpreter start since 3.7; PyEval_InitThreads is a
+    // no-op from 3.9 and PyEval_ThreadsInitialized was removed in 3.13.
+#if PY_VERSION_HEX < 0x03090000
     if (!PyEval_ThreadsInitialized()) {
         PyEval_InitThreads();
     }
+#endif
 
     return module;
 };
